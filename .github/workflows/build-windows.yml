@@ -26,6 +26,20 @@ jobs:
           --collect-all vosk --collect-all sounddevice main.py
       - name: Zip
         run: Compress-Archive -Path dist/Seda/* -DestinationPath Seda-windows.zip
+      - name: Split zip into 45 MB parts
+        shell: pwsh
+        run: |
+          $size = 45MB
+          $bytes = [IO.File]::ReadAllBytes("Seda-windows.zip")
+          $count = [Math]::Ceiling($bytes.Length / $size)
+          for ($i = 0; $i -lt $count; $i++) {
+            $start = [int]($i * $size)
+            $len = [Math]::Min($size, $bytes.Length - $start)
+            $chunk = New-Object byte[] $len
+            [Array]::Copy($bytes, $start, $chunk, 0, $len)
+            [IO.File]::WriteAllBytes(("Seda-windows.zip.part{0}" -f ($i+1)), $chunk)
+          }
+          Write-Host "parts: $count"
       - name: Build portable exe
         run: >
           pyinstaller --noconfirm --onefile --windowed --name SedaPortable
@@ -34,8 +48,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0 --title "Seda v1.0.0" --notes "Windows build of Seda. Extract anywhere and run Seda.exe. On first run, place the offline model next to it: python tools/download_models.py (needs internet once). SedaPortable.exe is the single-file version."
-          gh release upload v1.0.0 Seda-windows.zip dist/SedaPortable.exe --clobber
+          gh release create v1.0.0 --title "Seda v1.0.0" --notes "Windows build of Seda. SedaPortable.exe is the single-file version (download directly). Or download Seda-windows.zip.part1 + part2 and rejoin on the PC with: copy /b Seda-windows.zip.part1+Seda-windows.zip.part2 Seda-windows.zip"
+          gh release upload v1.0.0 Seda-windows.zip dist/SedaPortable.exe Seda-windows.zip.part1 Seda-windows.zip.part2 --clobber
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
