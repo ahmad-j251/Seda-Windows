@@ -1,0 +1,10 @@
+vosk
+sounddevice
+SpeechRecognition
+pyttsx3
+edge-tts
+playsound==1.2.2
+requests
+jdatetime
+Pillow
+keyboard

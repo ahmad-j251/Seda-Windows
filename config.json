@@ -1,0 +1,26 @@
+{
+  "assistant_name": "سِدا",
+  "language": "fa",
+  "wake_words": ["دستیار", "دستیارم", "سدا", "سی دا", "assistant", "hey assistant"],
+  "vosk_model": "models/vosk-model-small-fa-0.42",
+  "vosk_model_en": "models/vosk-model-small-en-us-0.15",
+  "sample_rate": 16000,
+  "command_timeout_sec": 12,
+  "beep_on_wake": true,
+  "tts": {
+    "prefer_online": true,
+    "online_voice": "fa-IR-FaridNeural",
+    "offline_voice_hint": "persian|farsi|fa",
+    "rate": 185
+  },
+  "online": {
+    "enabled": true,
+    "stt_fallback": true,
+    "stt_language": "fa-IR",
+    "llm_api_key": "",
+    "llm_base_url": "https://api.openai.com/v1",
+    "llm_model": "gpt-4o-mini"
+  },
+  "music_engine": "youtube",
+  "ptt_key": "f9"
+}
