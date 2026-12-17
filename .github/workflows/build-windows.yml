@@ -26,12 +26,16 @@ jobs:
           --collect-all vosk --collect-all sounddevice main.py
       - name: Zip
         run: Compress-Archive -Path dist/Seda/* -DestinationPath Seda-windows.zip
+      - name: Build portable exe
+        run: >
+          pyinstaller --noconfirm --onefile --windowed --name SedaPortable
+          --collect-all vosk --collect-all sounddevice main.py
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.0.0 --title "Seda v1.0.0" --notes "Windows build of Seda. Extract anywhere and run Seda.exe. On first run, place the offline model next to it: python tools/download_models.py (needs internet once)."
-          gh release upload v1.0.0 Seda-windows.zip --clobber
+          gh release create v1.0.0 --title "Seda v1.0.0" --notes "Windows build of Seda. Extract anywhere and run Seda.exe. On first run, place the offline model next to it: python tools/download_models.py (needs internet once). SedaPortable.exe is the single-file version."
+          gh release upload v1.0.0 Seda-windows.zip dist/SedaPortable.exe --clobber
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
